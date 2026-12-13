@@ -12,7 +12,7 @@ Daily puzzle enthusiasts who also want to share and compare their results. They 
 
 ## Product Purpose
 
-EscapeToday is a daily escape room played by conversation. Each day the player is shut in a new room, explores it, finds the one combination that opens the door and escapes. It is short: a daily puzzle, not a long sitting. Everyone gets the same room on the same day.
+EscapeToday is a daily escape room played by conversation. Each day the player is shut in a new room, explores it, works out the way through the door and escapes. It is short: a daily puzzle, not a long sitting. Everyone gets the same room on the same day.
 
 Success means a game that is quick to play, effortless to interact with, and compelling enough to return to every day.
 
@@ -30,7 +30,8 @@ The player can say anything and the world follows, while every puzzle remains cl
 
 Working today:
 - Rooms generated deterministically from the date.
-- One door and one combination per room. Six clues form three trails of two, and any one trail is enough.
+- One way out per room, changing daily: a number code, a word, or a hidden key.
+- Three separate trails of clues lead to it and any one is enough. Players are not shown the trails; hints point one out.
 - Deterministic natural language interpretation. No dependency on a language model by default.
 - Answers and hidden information stay server-side.
 - Progressive hints. Players cannot become permanently stuck.

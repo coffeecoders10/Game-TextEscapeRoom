@@ -19,10 +19,6 @@ export function Satchel({
   tab: SatchelTab;
   onTab(tab: SatchelTab): void;
 }) {
-  // Clues are filed under the lock they are stamped for, so two trails don't tangle.
-  const groups = new Map<string, GameView["notebook"]>();
-  for (const note of view.notebook) groups.set(note.group, [...(groups.get(note.group) ?? []), note]);
-
   const toHand = view.carrying.filter((item) => !item.filed);
   const filed = view.carrying.filter((item) => item.filed);
 
@@ -60,21 +56,16 @@ export function Satchel({
 
       <Tabs.Content value="notebook" className="tab-panel">
         {view.notebook.length ? (
-          [...groups].map(([group, notes]) => (
-            <section key={group} className="group">
-              <h3>{group}</h3>
-              <ul className="things">
-                {notes.map((note) => (
-                  <li key={note.id} className="paper">
-                    <h4>{note.title}</h4>
-                    <p>{note.text}</p>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))
+          <ul className="things">
+            {view.notebook.map((note) => (
+              <li key={note.id} className="paper">
+                <h4>{note.title}</h4>
+                <p>{note.text}</p>
+              </li>
+            ))}
+          </ul>
         ) : (
-          <p className="quiet">Anything you read is copied here, filed by the mark stamped on it.</p>
+          <p className="quiet">Anything you read is copied here.</p>
         )}
         <label className="jot">
           <span>Your own notes</span>

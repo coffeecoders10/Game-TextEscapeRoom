@@ -8,7 +8,7 @@ import type { Records } from "../shared/stats.ts";
 export type Entry = Line | { kind: "you"; text: string };
 
 export interface Saved {
-  version: 4;
+  version: 5;
   game?: { token: string; view: GameView; log: Entry[] };
   records: Records;
   /** The player's own jottings, per room number. */
@@ -16,7 +16,7 @@ export interface Saved {
 }
 
 const KEY = "escapetoday";
-const EMPTY: Saved = { version: 4, records: {}, jottings: {} };
+const EMPTY: Saved = { version: 5, records: {}, jottings: {} };
 /** Keeps storage small on very long sessions. */
 const LOG_LIMIT = 400;
 
@@ -26,7 +26,7 @@ let cache: Saved | null = null;
 function load(): Saved {
   try {
     const parsed = JSON.parse(localStorage.getItem(KEY) ?? "null") as (Omit<Saved, "version"> & { version: number }) | null;
-    if (parsed?.version === 4) return parsed as Saved;
+    if (parsed?.version === 5) return parsed as Saved;
     // An older game in progress no longer fits the rooms; the records still do.
     return parsed ? { ...EMPTY, records: parsed.records ?? {}, jottings: parsed.jottings ?? {} } : EMPTY;
   } catch {
@@ -62,14 +62,15 @@ export function update(change: (saved: Saved) => Saved) {
 }
 
 /** Fold a server reply into the saved game and statistics. */
-export function record(response: GameResponse, said?: string, fresh = false) {
+/** While `previews` is on, other days may be opened for testing, and those never count. */
+export function record(response: GameResponse, said?: string, fresh = false, previews = false) {
   const { token, view, lines } = response;
   update((saved) => {
     const earlier = fresh ? [] : (saved.game?.log ?? []);
     const log: Entry[] = [...earlier, ...(said ? [{ kind: "you" as const, text: said }] : []), ...lines];
     const already = saved.records[view.number];
     // A replay never overwrites an escape that already counted.
-    const records = already?.escaped
+    const records = already?.escaped || (previews && view.number !== view.todayNumber)
       ? saved.records
       : {
           ...saved.records,

@@ -62,10 +62,13 @@ function phrase(room: Room, action: Action, pick: <T>(list: T[]) => T): string {
     case "combine":
       return pick([`combine ${n(action.a)} and ${n(action.b)}`, `put ${n(action.a)} in ${n(action.b)}`]);
     case "use":
-      return pick([`shine ${n(action.item)} on ${n(action.target!)}`, `use ${n(action.item)} on ${n(action.target!)}`]);
+      return room.entities[action.target!].lock
+        ? pick([`use ${n(action.item)} on ${n(action.target!)}`, `open ${n(action.target!)} with ${n(action.item)}`])
+        : pick([`shine ${n(action.item)} on ${n(action.target!)}`, `use ${n(action.item)} on ${n(action.target!)}`]);
     case "answer": {
       const lock = room.locks[action.lock];
       const host = n(lock.host);
+      if (lock.slot) return pick([`open ${lock.slot} ${action.value}`, `look in ${lock.slot} ${action.value}`]);
       if (lock.type === "sequence") return `press ${action.value.split(",").join(", ")}`;
       return pick([`enter ${action.value} on ${host}`, `try ${action.value.toLowerCase()} on ${host}`]);
     }
@@ -94,35 +97,34 @@ test("rooms can be escaped by typing plain sentences", () => {
   }
 });
 
-test("each of the three trails gives the same combination on its own", () => {
+test("each of the three trails reaches the same answer on its own", () => {
   const methods = new Set<string>();
   for (const i of SEEDS) {
     const { room, derive } = compose(`trail-${i}`, i);
-    assert.equal(Object.keys(room.locks).length, 1);
+    const [puzzle] = room.puzzles;
     assert.equal(derive.exit.length, 3);
-    for (const [n, answer] of derive.exit.entries()) assert.equal(answer(), room.locks["lock-exit"].answer, `seed trail-${i}, trail ${n}`);
-    room.puzzles[0].routes.forEach((r) => methods.add(r.method));
+    for (const [n, answer] of derive.exit.entries()) {
+      assert.equal(answer(), room.locks[puzzle.lock].answer, `seed trail-${i}, ${puzzle.routes[n].method}`);
+    }
+    puzzle.routes.forEach((r) => methods.add(r.method));
   }
-  assert.equal(methods.size, 6);
+  assert.equal(methods.size, 10);
 });
 
-test("a trail can be followed by taking only its own two clues", () => {
-  for (const i of SEEDS.slice(0, 100)) {
-    const composition = compose(`alone-${i}`, i);
-    const { room } = composition;
-    for (const route of room.puzzles[0].routes.filter((r) => r.method !== "ink" && r.method !== "census")) {
-      const second = room.entities[route.clues[1]];
-      assert.ok(second.place.at === "hidden");
-      let state = newState(0);
-      state = perform(room, state, { type: "read", target: route.clues[0] }).state;
-      state = perform(room, state, { type: "search", target: second.place.host, relation: second.place.by }).state;
-      // "on" clues turn up when the furniture is examined.
-      state = perform(room, state, { type: "examine", target: second.place.host }).state;
-      state = perform(room, state, { type: "read", target: second.id }).state;
-      state = perform(room, state, { type: "answer", lock: "lock-exit", value: room.locks["lock-exit"].answer }).state;
-      assert.ok(state.escapedAt, `seed alone-${i} ${route.method}`);
-    }
-  }
+test("three days in a row ask for a number, a word and a key", () => {
+  const rooms = [0, 1, 2].map((day) => generateRoom(`days-${day}`, day));
+  assert.deepEqual(rooms.map((r) => r.locks[r.exitLock].type), ["digits", "word", "key"]);
+});
+
+test("the box needs its tool, and a key day needs its key", () => {
+  const room = generateRoom("box", 2);
+  let state = perform(room, newState(0), { type: "open", target: "box" }).state;
+  state = perform(room, state, { type: "open", target: "exit" }).state;
+  assert.deepEqual(state.solved, []);
+  state = perform(room, state, { type: "answer", lock: "lock-slot", value: room.locks["lock-slot"].answer }).state;
+  state = perform(room, state, { type: "take", target: "exit-key" }).state;
+  state = perform(room, state, { type: "open", target: "exit" }).state;
+  assert.ok(state.escapedAt);
 });
 
 test("hints deepen and end at the answer", () => {
@@ -142,7 +144,7 @@ test("hints deepen and end at the answer", () => {
 test("the structure checks catch a broken room", () => {
   const composition = compose("broken", 1);
   const piece = composition.room.entities[composition.room.puzzles[0].routes[0].clues[1]];
-  piece.place = { at: "locked", lock: "lock-exit" };
+  piece.place = { at: "locked", lock: composition.room.puzzles[0].lock };
   assert.ok(inspect(composition).length > 0);
   assert.ok(solve(composition).problems.length > 0);
 });

@@ -53,14 +53,26 @@ test("the share card carries no spoilers", () => {
     ms: 872_000,
     hints: 1,
     moves: 40,
-    trails: [{ found: 2 }, { found: 1 }, { found: 0 }],
   });
-  assert.equal(card, "EscapeToday No. 3, The Night Glasshouse\nEscaped in 14:32\n1 hint, 40 moves\n🟩🟩 🟩⬜ ⬜⬜");
+  assert.equal(card, "EscapeToday No. 3, The Night Glasshouse\nEscaped in 14:32\n1 hint, 40 moves");
 });
 
-test("the view shows three trails and nothing of the combination", () => {
+test("the view never names a trail", () => {
   const { view } = ok({ type: "begin" });
-  assert.equal(view.trails.length, 3);
-  assert.ok(view.trails.every((t) => t.found === 0));
+  assert.ok(!/trail/i.test(JSON.stringify(view)));
   assert.equal(view.door.open, false);
+});
+
+test("other days open only while previewing", () => {
+  const today = ok({ type: "begin" }).view.number;
+  assert.equal(ok({ type: "begin", day: today + 1 }).view.number, today + 1);
+  assert.equal(ok({ type: "begin", day: today + 999 }).view.number, today);
+  const env = process.env as Record<string, string | undefined>;
+  const before = env.NODE_ENV;
+  env.NODE_ENV = "production";
+  try {
+    assert.equal(ok({ type: "begin", day: today + 1 }).view.number, today);
+  } finally {
+    env.NODE_ENV = before;
+  }
 });

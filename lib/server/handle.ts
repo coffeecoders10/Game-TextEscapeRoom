@@ -7,24 +7,8 @@ import { isVisible, newState } from "../game/world.ts";
 import { MAX_INPUT, type GameResponse, type GameView, type Line } from "../shared/protocol.ts";
 import { dayIndex, nextResetAt, roomNumber } from "../shared/day.ts";
 import { roomFor } from "./daily.ts";
+import { previewDays } from "./preview.ts";
 import { open, seal } from "./session.ts";
-
-/** The notebook heading for a clue, taken from the mark stamped on it. */
-const groupOf = (mark?: string) => (mark ? `${capital(mark)} trail` : "Around the room");
-
-/** How many of each trail's two clues the player has got hold of. */
-function trailsOf(room: Room, state: GameState): GameView["trails"] {
-  return room.puzzles[0].routes.map((route) => {
-    const clues = route.clues.slice(0, 2);
-    const found = clues.filter(
-      (id) =>
-        state.held.includes(id) ||
-        state.notes.includes(id) ||
-        room.recipes.some((r) => r.parts.includes(id) && state.found.includes(r.result)),
-    ).length;
-    return { mark: room.entities[clues[0]].mark!, found };
-  });
-}
 
 function viewOf(room: Room, state: GameState): GameView {
   return {
@@ -42,10 +26,9 @@ function viewOf(room: Room, state: GameState): GameView {
       .map((id) => {
         const e = room.entities[id];
         const writing = [e.text, state.revealed.includes(id) ? e.ink?.text : undefined, e.kind === "exit" ? e.description : undefined];
-        return { id, title: capital(e.name), text: writing.filter(Boolean).join("\n"), group: groupOf(e.mark) };
+        return { id, title: capital(e.name), text: writing.filter(Boolean).join("\n") };
       }),
-    door: { name: room.entities.exit.name, open: state.solved.includes(room.exitLock) },
-    trails: trailsOf(room, state),
+    door: { name: room.entities.exit.name, wants: room.wants, open: state.solved.includes(room.exitLock) },
     hintsUsed: state.hintsUsed,
     moves: state.moves,
     startedAt: state.startedAt,
@@ -65,10 +48,12 @@ const fail = (status: number, error: string): Handled => ({ ok: false, status, e
 
 export function handle(request: unknown): Handled {
   if (typeof request !== "object" || request === null) return fail(400, "bad-request");
-  const { type, token, input } = request as Record<string, unknown>;
+  const { type, token, input, day } = request as Record<string, unknown>;
 
   if (type === "begin") {
-    const room = roomFor(dayIndex(Date.now()));
+    const today = dayIndex(Date.now());
+    const asked = previewDays() && Number.isInteger(day) ? (day as number) - 1 : today;
+    const room = roomFor(asked >= 0 && asked <= today + 30 ? asked : today);
     const lines = room.intro.map((text) => ({ kind: "narration" as const, text }));
     return { ok: true, body: respond(room, newState(Date.now()), lines) };
   }

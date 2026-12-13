@@ -5,6 +5,8 @@ export const NUMBER_WORDS = [
   "no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
 ];
 
+export const countLabel = (n: number) => NUMBER_WORDS[n] ?? String(n);
+
 export const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 export const article = (noun: string) => (/^[aeiou]/i.test(noun) ? `an ${noun}` : `a ${noun}`);

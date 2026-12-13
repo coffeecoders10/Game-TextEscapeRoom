@@ -78,7 +78,7 @@ function describeRoom(t: Turn) {
   const loose = seen.filter((e) => e.kind === "item" && !t.state.held.includes(e.id));
   say(t, `Around you: the ${list(fixtures.map((e) => e.name))}.`);
   const exit = seen.find((e) => e.kind === "exit")!;
-  if (locked.length) say(t, `Still locked: the ${list(locked.map((e) => e.name))}.`);
+  if (locked.length) say(t, `Also here, and shut: the ${list(locked.map((e) => e.name))}.`);
   say(t, `The way out is the ${exit.name}.`);
   if (loose.length) say(t, `Lying where you found ${loose.length > 1 ? "them" : "it"}: ${named(loose)}.`);
 }
@@ -139,8 +139,10 @@ function open(t: Turn, e: Entity): void {
   t.state.lastRef = e.id;
   if (e.lock) {
     if (t.state.solved.includes(e.lock)) return examine(t, e);
+    const lock = t.room.locks[e.lock];
+    if (lock.type === "key" && t.state.held.includes(lock.key!)) return unlock(t, lock.id, `You use the ${t.room.entities[lock.key!].name}.`);
     t.state.focusLock = e.lock;
-    say(t, `It is locked. ${e.description}`);
+    say(t, lock.slot ? `${e.description} Say which ${lock.slot} to open.` : `It is locked. ${e.description}`);
     return;
   }
   if (e.kind === "fixture" && concealed(t, e.id, ["inside"]).length) return search(t, e, "inside");
@@ -196,6 +198,10 @@ function applyItem(t: Turn, item: Entity, target?: Entity) {
   }
 
   if (!target) {
+    const fitted = Object.values(t.room.locks).find(
+      (l) => l.key === item.id && !t.state.solved.includes(l.id) && isVisible(t.room, t.state, l.host),
+    );
+    if (fitted) return unlock(t, fitted.id, `You use the ${item.name}.`);
     const canvas = Object.values(t.room.entities).some((e) => e.ink?.tool === item.id);
     if (canvas) {
       say(t, `What do you want to shine the ${item.name} on?`);
@@ -223,7 +229,8 @@ function applyItem(t: Turn, item: Entity, target?: Entity) {
   if (target.lock && !t.state.solved.includes(target.lock)) {
     t.state.focusLock = target.lock;
     const lock = t.room.locks[target.lock];
-    const wants = lock.type === "digits" ? "numbers" : lock.type === "word" ? "a word" : "its buttons pressed in order";
+    if (lock.key === item.id) return unlock(t, lock.id, `You use the ${item.name} on the ${target.name}.`);
+    const wants = { digits: "numbers", word: "a word", key: "something else", sequence: "its buttons pressed in order" }[lock.type];
     say(t, `The ${target.name} has no use for the ${item.name}. What it wants is ${wants}.`);
     return;
   }
@@ -238,24 +245,33 @@ function answer(t: Turn, lockId: string, raw: string) {
     say(t, `The ${host.name} is already open.`);
     return;
   }
+  if (lock.type === "key") {
+    say(t, `The ${host.name} has nowhere to put that. It wants a key or a tool.`);
+    return;
+  }
   t.state.focusLock = lockId;
 
   const value = lock.type === "sequence" ? raw.toLowerCase() : raw.toUpperCase().replace(/[^A-Z0-9]/g, "");
   const length = lock.type === "sequence" ? value.split(",").length : value.length;
-  if (length !== lock.length) {
+  if (length !== lock.length && !lock.slot) {
     const unit = lock.type === "digits" ? "figures" : lock.type === "word" ? "letters" : "presses, given all together";
     say(t, `The ${host.name} takes exactly ${lock.length} ${unit}.`);
     return;
   }
   const shown = lock.type === "sequence" ? value.split(",").join(", ") : value;
   if (value !== lock.answer) {
-    say(t, `You try ${shown} on the ${host.name}. It holds fast.`);
+    say(t, lock.slot ? `You pull out ${lock.slot} ${shown}. Nothing in it that helps.` : `You try ${shown} on the ${host.name}. It holds fast.`);
     return;
   }
+  unlock(t, lockId, lock.slot ? `${capital(lock.slot)} ${shown}.` : `${shown}.`);
+}
 
+function unlock(t: Turn, lockId: string, lead: string) {
+  const lock = t.room.locks[lockId];
+  t.state.lastRef = lock.host;
   t.state.solved.push(lockId);
   t.state.focusLock = undefined;
-  t.lines.push({ kind: "success", text: `${shown}. ${lock.openText}` });
+  t.lines.push({ kind: "success", text: `${lead} ${lock.openText}` });
   if (lockId === t.room.exitLock) {
     for (const text of t.room.escapeText) say(t, text);
     t.state.escapedAt = Date.now();

@@ -117,12 +117,6 @@ button:disabled { cursor: default; opacity: 0.45; }
 .masthead h1 { font-size: 1.15rem; }
 .masthead-time { margin-left: 0.9rem; }
 
-.pips { grid-column: 1 / -1; display: flex; gap: 5px; padding-right: 0.5rem; }
-.pips li {
-  flex: 1; height: 3px; border-radius: 3px; background: var(--edge);
-  transition: background-color 0.8s var(--ease);
-}
-.pips li[data-open="true"] { background: var(--lamp); }
 
 .stage { grid-area: stage; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
 .column { width: min(42rem, 100%); margin-inline: auto; padding-inline: 1.25rem; }
@@ -216,7 +210,7 @@ button:disabled { cursor: default; opacity: 0.45; }
   .game { grid-template: "head head" auto "stage rail" minmax(0, 1fr) / minmax(0, 1fr) 21rem; }
   .masthead { padding-inline: 1.75rem; }
   .masthead h1 { font-size: 1.35rem; }
-  .pips, .quickbar { display: none; }
+  .quickbar { display: none; }
   .dock { border-top: 0; background: transparent; padding-bottom: 1.5rem; }
   .rail {
     grid-area: rail; display: flex; flex-direction: column; gap: 1.75rem;
@@ -226,13 +220,7 @@ button:disabled { cursor: default; opacity: 0.45; }
 }
 
 .rail h2 { font-size: 1rem; margin-bottom: 0.6rem; }
-.locks { display: grid; gap: 0.35rem; }
-.locks li { display: flex; justify-content: space-between; align-items: baseline; gap: 0.65rem; color: var(--ink-soft); font-size: 0.95rem; }
-.lock-name { display: inline-block; }
-.lock-name::first-letter { text-transform: uppercase; }
-.lock-mark { font-size: 0.82rem; font-variant-numeric: tabular-nums; }
 .rail section > p { margin-bottom: 0.6rem; }
-.locks li[data-open="true"] { color: var(--lamp); }
 
 .tabs { display: flex; gap: 1.25rem; border-bottom: 1px solid var(--edge); }
 .tab {
@@ -299,3 +287,8 @@ button:disabled { cursor: default; opacity: 0.45; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Testing only: hop between days. */
+.preview { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.85rem; }
+.masthead .preview { grid-column: 1 / -1; flex-basis: 100%; }
+.preview .chip[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 0.25em; }

@@ -58,7 +58,6 @@ export function ShareResult({ view }: { view: GameView }) {
     ms: view.escapedAt! - view.startedAt,
     hints: view.hintsUsed,
     moves: view.moves,
-    trails: view.trails,
   });
 
   async function share() {

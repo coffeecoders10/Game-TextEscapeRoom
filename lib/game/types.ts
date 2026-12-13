@@ -29,13 +29,11 @@ export interface Entity {
   text?: string;
   /** The lock guarding this container or exit. */
   lock?: string;
-  /** The stamp tying a clue to the lock it belongs to. */
-  mark?: string;
   /** Writing that only appears when `tool` is used on this entity. */
   ink?: { tool: string; text: string };
 }
 
-export type LockType = "digits" | "word" | "sequence";
+export type LockType = "digits" | "word" | "sequence" | "key";
 
 export interface Lock {
   id: string;
@@ -47,6 +45,10 @@ export interface Lock {
   length: number;
   /** Pressable symbols, for sequence locks. */
   symbols?: string[];
+  /** The item that opens a key lock. */
+  key?: string;
+  /** Set when the figures name one of many numbered places, e.g. "drawer". */
+  slot?: string;
   openText: string;
 }
 
@@ -61,8 +63,8 @@ export interface Route {
   method: string;
   /** Entity ids the player must have found to follow this route. */
   clues: string[];
-  /** Puzzle ids whose containers hold something this route needs. */
-  needs: string[];
+  /** Scenery that has to be read as well. */
+  scenery?: string[];
   /** Three escalating nudges. The last one gives the answer away. */
   hints: [string, string, string];
 }
@@ -78,6 +80,8 @@ export interface Room {
   seed: string;
   themeId: string;
   title: string;
+  /** What the way out is waiting for, in a few words. */
+  wants: string;
   intro: string[];
   escapeText: string[];
   entities: Record<string, Entity>;

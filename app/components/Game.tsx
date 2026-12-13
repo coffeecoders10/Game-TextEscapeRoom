@@ -28,7 +28,7 @@ async function call(request: GameRequest): Promise<GameResponse> {
   return response.json();
 }
 
-export function Game() {
+export function Game({ previews }: { previews: boolean }) {
   const saved = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
   const now = useNow();
   const [panel, setPanel] = useState<Panel>(null);
@@ -45,9 +45,9 @@ export function Game() {
   const view = game?.view;
   const escaped = Boolean(view?.escapedAt);
   const today = now ? roomNumber(now) : (view?.todayNumber ?? 1);
-  const newRoom = view ? today > view.number : false;
-  /** Clues in hand, out of six. The room lightens as they add up. */
-  const opened = view?.trails.reduce((sum, t) => sum + t.found, 0) ?? 0;
+  const newRoom = view && !previews ? today > view.number : false;
+  /** The room lightens as more gets read, without saying how much there is. */
+  const opened = Math.min(view?.notebook.length ?? 0, 6);
   const length = game?.log.length ?? 0;
 
   // The page takes on the colour of today's room, and lightens as locks open.
@@ -80,7 +80,7 @@ export function Game() {
       const fresh = request.type === "begin";
       // Where the new narration will start once it is appended.
       setFreshFrom(fresh ? 0 : length + (said ? 1 : 0));
-      record(response, said, fresh);
+      record(response, said, fresh, previews);
     } catch (error) {
       setProblem((error as Error).message === "stale-session" ? "stale-session" : "network");
       if (said) setDraft(said);
@@ -113,7 +113,7 @@ export function Game() {
     input.current?.focus();
   }
 
-  const begin = () => void send({ type: "begin" });
+  const begin = (day?: number) => void send({ type: "begin", day });
   const openThings = (next: SatchelTab) => {
     setTab(next);
     setPanel("things");
@@ -153,6 +153,18 @@ export function Game() {
     </nav>
   );
 
+  /** Testing only: jump between today's room and the two after it. */
+  const previewBar = previews ? (
+    <div className="preview" role="group" aria-label="Preview other days">
+      <span>Testing</span>
+      {[today, today + 1, today + 2].map((day) => (
+        <button type="button" key={day} className="chip" aria-pressed={view?.number === day} onClick={() => begin(day)} disabled={pending !== null}>
+          Room {day}
+        </button>
+      ))}
+    </div>
+  ) : null;
+
   if (!game || !view) {
     return (
       <main className="threshold">
@@ -162,9 +174,10 @@ export function Game() {
           <p className="door-number">Room No. {today}</p>
           <p>A new locked room every day. The same one for everyone, and only your wits to open it.</p>
           <HowToPlay />
-          <button type="button" className="button button-large" onClick={begin} disabled={pending !== null}>
+          <button type="button" className="button button-large" onClick={() => begin()} disabled={pending !== null}>
             {pending !== null ? "Waking" : "Wake up"}
           </button>
+          {previewBar}
           {problem ? <p role="alert">{PROBLEMS[problem]}</p> : null}
         </div>
         {sheets}
@@ -185,11 +198,7 @@ export function Game() {
           </p>
         </div>
         {tools}
-        <ol className="pips" aria-label={`${opened} of 6 clues found`}>
-          {view.trails.flatMap((trail) =>
-            [0, 1].map((n) => <li key={`${trail.mark}${n}`} data-open={trail.found > n} />),
-          )}
-        </ol>
+        {previewBar}
       </header>
 
       <main className="stage">
@@ -220,7 +229,7 @@ export function Game() {
             {newRoom || problem === "stale-session" ? (
               <div className="rollover">
                 <p>{newRoom ? `Room No. ${today} has opened.` : null}</p>
-                <button type="button" className="button" onClick={begin}>
+                <button type="button" className="button" onClick={() => begin()}>
                   {newRoom ? "Enter the new room" : "Start again"}
                 </button>
               </div>
@@ -267,15 +276,7 @@ export function Game() {
       <aside className="rail" aria-label="The room">
         <section>
           <h2>The {view.door.name}</h2>
-          <p className="quiet">{view.door.open ? "Open." : "Four figures. Any one trail will give them to you."}</p>
-          <ul className="locks">
-            {view.trails.map((trail) => (
-              <li key={trail.mark} data-open={trail.found === 2}>
-                <span className="lock-name">{trail.mark} trail</span>
-                <span className="lock-mark">{trail.found} of 2 clues</span>
-              </li>
-            ))}
-          </ul>
+          <p className="quiet">{view.door.open ? "Open." : view.door.wants}</p>
         </section>
         <Satchel view={view} jotting={jotting} onJot={jot} tab={tab} onTab={setTab} />
         {!escaped ? (

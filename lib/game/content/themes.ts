@@ -30,8 +30,11 @@ export interface Theme {
   escapeText: string[];
   exit: Prop;
   fixtures: Fixture[];
-  /** Marks that tie the two clues of a trail together. */
-  emblems: string[];
+  /** A locked box, and the unusual thing that opens it. */
+  strongbox: { box: Prop; opener: Prop; openText: string };
+  /** The way out on key days, and the wall of numbered places it hides in. */
+  key: Prop;
+  cabinet: Prop & { slot: string };
   motifs: Motif[];
   /** The two halves of the revealing tool, and what they make. */
   tool: { base: Prop; part: Prop; result: Prop; joinText: string; useText: string };
@@ -46,17 +49,24 @@ export const THEMES: Theme[] = [
     title: "The Clockmaker's Study",
     intro: [
       "You wake in a high-backed chair with the taste of cold tea in your mouth. The study is small, panelled in dark wood, and lit by one oil lamp that someone has thoughtfully left burning.",
-      "Across the room the only door has no handle and no keyhole, just a brass plate set where a handle ought to be. Around you, every clock has stopped.",
+      "Across the room the only door has no handle, just a brass plate set where a handle ought to be. Around you, every clock has stopped.",
     ],
     escapeText: [
       "Somewhere behind the panelling a great spring lets go. Every clock in the study begins to tick at once, and the door swings inward on the smell of rain.",
       "You step through before it can change its mind.",
     ],
+    strongbox: {
+      box: { name: "music box", aliases: ["box"], description: "A rosewood music box, shut tight, with a square socket in one side." },
+      opener: { name: "tiny crank", aliases: ["crank", "handle"], description: "A crank no longer than your finger, with a square end." },
+      openText: "The crank turns, three thin notes play, and the lid lifts.",
+    },
+    key: { name: "study key", aliases: ["key", "brass key"], description: "A long brass key with a clock face for a bow." },
+    cabinet: { name: "parts cabinet", aliases: ["cabinet", "drawers", "drawer"], description: "A wall of tiny drawers for clock parts, numbered 1 to 99.", slot: "drawer" },
     exit: {
       name: "study door",
       aliases: ["door", "brass plate", "plate", "exit", "way out"],
       description:
-        "Heavy oak with no handle. Where one should be is a brass plate set with four numbered dials.",
+        "Heavy oak with no handle. Where one should be is a brass plate.",
     },
     fixtures: [
       { id: "desk", name: "writing desk", aliases: ["desk", "table", "bureau"], pointer: "where letters are written", description: "A broad writing desk with a green leather top, ringed with old cup stains.", hides: ["under", "inside", "on"] },
@@ -68,7 +78,6 @@ export const THEMES: Theme[] = [
       { id: "fireplace", name: "fireplace", aliases: ["hearth", "mantel", "mantelpiece", "chimney", "grate"], pointer: "where a fire once burned", description: "A cold fireplace under a marble mantel. The ash is days old.", hides: ["inside", "on", "behind"] },
       { id: "clock", name: "longcase clock", aliases: ["clock", "grandfather clock", "clocks"], pointer: "the tallest timekeeper", description: "A longcase clock taller than you, stopped with its pendulum held to one side.", hides: ["behind", "inside"] },
     ],
-    emblems: ["owl", "key", "moth", "crown", "hare", "anchor", "bee", "fox"],
     motifs: [
       { fixture: "desk", noun: "quill", plural: "quills", sentence: "{n} quills stand in a jar." },
       { fixture: "shelf", noun: "red book", plural: "red books", sentence: "Among the manuals are {n} red books." },
@@ -98,10 +107,17 @@ export const THEMES: Theme[] = [
       "Bolts draw back one after another, deep in the iron. The hatch lifts on its own weight and a cold draught comes up the spiral stair.",
       "Far above you, the great lamp turns over once, as if to see you off.",
     ],
+    strongbox: {
+      box: { name: "sea chest", aliases: ["chest", "box"], description: "A tarred sea chest lashed shut with a knot gone hard as iron." },
+      opener: { name: "marlinspike", aliases: ["spike"], description: "A tapered iron spike for working stubborn knots." },
+      openText: "The spike teases the knot apart and the lid swings up.",
+    },
+    key: { name: "hatch key", aliases: ["key", "iron key"], description: "A heavy iron key, green with salt." },
+    cabinet: { name: "pigeonhole rack", aliases: ["pigeonholes", "pigeonhole", "holes"], description: "A rack of little shuttered pigeonholes for signal flags, numbered 1 to 99.", slot: "pigeonhole" },
     exit: {
       name: "iron hatch",
       aliases: ["hatch", "trapdoor", "trap door", "door", "exit", "way out"],
-      description: "A round iron hatch set into the floor. Four numbered dials are sunk into its rim.",
+      description: "A round iron hatch set into the floor, with a lock sunk into its rim.",
     },
     fixtures: [
       { id: "cot", name: "cot", aliases: ["bed", "bunk", "mattress", "blanket"], pointer: "where the keeper slept", description: "A narrow cot with a wool blanket and a flat pillow.", hides: ["under", "inside", "on"] },
@@ -113,7 +129,6 @@ export const THEMES: Theme[] = [
       { id: "coil", name: "rope coil", aliases: ["rope", "coil", "ropes"], pointer: "where the tarred line sleeps", description: "A heap of tarred rope coiled by someone who knew how.", hides: ["under", "inside"] },
       { id: "calendar", name: "tide calendar", aliases: ["calendar", "tides", "tide table"], pointer: "where the tides are counted", description: "A tide calendar, its last page never turned.", hides: ["behind"] },
     ],
-    emblems: ["gull", "crab", "whale", "compass", "heron", "anchor", "shell", "eel"],
     motifs: [
       { fixture: "table", noun: "pin", plural: "red pins", sentence: "{n} red pins mark the chart." },
       { fixture: "locker", noun: "oilskin", plural: "pairs of boots", sentence: "Under the oilskins stand {n} pairs of boots." },
@@ -137,16 +152,23 @@ export const THEMES: Theme[] = [
     title: "The Night Glasshouse",
     intro: [
       "You open your eyes to leaves. A Victorian glasshouse at night, the panes fogged white, the air warm and heavy as soup.",
-      "The garden door is wound shut with a thick green vine, and the vine disappears into a wooden mechanism with numbers on it. Someone has been gardening with intent.",
+      "The garden door is wound shut with a thick green vine, and the vine disappears into a wooden lock. Someone has been gardening with intent.",
     ],
     escapeText: [
       "The vine shivers and unwinds in long loops, as if relieved. The garden door drifts open and the night air pours in, sharp and clean.",
       "Behind you, one flower that was closed all evening opens.",
     ],
+    strongbox: {
+      box: { name: "specimen case", aliases: ["case", "box"], description: "A specimen case bound round and round with waxed twine." },
+      opener: { name: "pruning knife", aliases: ["knife", "blade"], description: "A hooked knife, still sharp." },
+      openText: "The twine parts with a snap and the case falls open.",
+    },
+    key: { name: "garden key", aliases: ["key", "green key"], description: "A key furred with verdigris, shaped like a leaf." },
+    cabinet: { name: "crate stack", aliases: ["stack", "crates", "crate"], description: "Stacked crates of sleeping bulbs, numbered 1 to 99.", slot: "crate" },
     exit: {
       name: "garden door",
       aliases: ["door", "vine", "mechanism", "exit", "way out"],
-      description: "A glass door held fast by a living vine. The vine feeds into a wooden mechanism with four numbered dials.",
+      description: "A glass door held fast by a living vine. The vine feeds into a wooden lock.",
     },
     fixtures: [
       { id: "bench", name: "potting bench", aliases: ["bench", "table"], pointer: "where seedlings are potted", description: "A potting bench black with old soil.", hides: ["under", "on", "inside"] },
@@ -158,7 +180,6 @@ export const THEMES: Theme[] = [
       { id: "floor", name: "iron grating", aliases: ["grating", "floor", "grate"], pointer: "the iron you walk on", description: "An iron grating over the heating pipes. One section sits loose.", hides: ["under"] },
       { id: "labels", name: "seed rack", aliases: ["rack", "seeds", "drawers", "packets"], pointer: "where next spring is filed", description: "A rack of seed packets in neat alphabetical order.", hides: ["behind", "inside"] },
     ],
-    emblems: ["snail", "thistle", "beetle", "acorn", "toad", "moth", "bee", "wren"],
     motifs: [
       { fixture: "bench", noun: "trowel", plural: "trowels", sentence: "{n} trowels are stuck upright in a tray." },
       { fixture: "pond", noun: "fish", plural: "goldfish", sentence: "{n} goldfish turn slowly in the deep end." },
@@ -182,16 +203,23 @@ export const THEMES: Theme[] = [
     title: "The Silent Observatory",
     intro: [
       "You surface on a cold marble floor beneath a copper dome. The great telescope points at a closed shutter, and frost has begun to grow on the brass.",
-      "The stair door is sealed. Beside it, four numbered drums wait in a polished housing, patient as anything.",
+      "The stair door is sealed, its lock waiting in a polished housing, patient as anything.",
     ],
     escapeText: [
-      "The drums lock into place and the dome groans open above you, spilling starlight. The stair door slides aside.",
+      "Something in the housing gives way and the dome groans open above you, spilling starlight. The stair door slides aside.",
       "You take one last look up before you go down.",
     ],
+    strongbox: {
+      box: { name: "walnut case", aliases: ["case", "box"], description: "A walnut instrument case with no keyhole, only a pinprick beside the catch." },
+      opener: { name: "brass stylus", aliases: ["stylus", "needle"], description: "A fine brass point in a wooden grip." },
+      openText: "The stylus finds the hidden catch and the case sighs open.",
+    },
+    key: { name: "stair key", aliases: ["key", "steel key"], description: "A slim steel key stamped with a crescent." },
+    cabinet: { name: "lens chest", aliases: ["drawers", "drawer"], description: "A chest of shallow lens drawers, numbered 1 to 99.", slot: "drawer" },
     exit: {
       name: "stair door",
       aliases: ["door", "drums", "dials", "housing", "exit", "way out"],
-      description: "A sealed steel door. Beside it a polished housing holds four numbered drums.",
+      description: "A sealed steel door with a polished lock housing beside it.",
     },
     fixtures: [
       { id: "telescope", name: "telescope", aliases: ["scope", "eyepiece", "lens barrel"], pointer: "the long brass eye", description: "A brass telescope as long as a rowing boat, on a cast iron mount.", hides: ["under", "behind", "inside"] },
@@ -203,7 +231,6 @@ export const THEMES: Theme[] = [
       { id: "stool", name: "observer's stool", aliases: ["stool", "seat", "cushion"], pointer: "where the watcher sits", description: "A tall stool with a horsehair cushion.", hides: ["under"] },
       { id: "orrery", name: "orrery", aliases: ["planets", "model"], pointer: "where small planets wait", description: "A clockwork model of the planets, frozen mid-orbit.", hides: ["under", "inside"] },
     ],
-    emblems: ["ram", "bull", "crab", "lion", "swan", "archer", "serpent", "eagle"],
     motifs: [
       { fixture: "desk", noun: "pencil", plural: "sharpened pencils", sentence: "{n} sharpened pencils lie in the groove." },
       { fixture: "orrery", noun: "planet", plural: "ivory moons", sentence: "{n} ivory moons hang from their wires." },

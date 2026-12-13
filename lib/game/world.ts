@@ -1,5 +1,5 @@
 /** Read-only questions about a room in a given state. */
-import type { Entity, GameState, Room } from "./types.ts";
+import type { Entity, GameState, LockType, Room } from "./types.ts";
 
 export function newState(startedAt: number): GameState {
   return { found: [], held: [], solved: [], revealed: [], notes: [], hints: {}, hintsUsed: 0, moves: 0, startedAt };
@@ -39,7 +39,7 @@ export interface ScopeEntity {
 export interface ScopeLock {
   id: string;
   host: string;
-  type: "digits" | "word" | "sequence";
+  type: LockType;
   length: number;
   symbols?: string[];
 }

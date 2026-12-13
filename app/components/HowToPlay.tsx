@@ -6,14 +6,15 @@ export function HowToPlay() {
         <li>“What’s behind the bookshelf?”</li>
         <li>“Pick up the card and read it.”</li>
         <li>“Put the lens in the lantern.”</li>
+        <li>“Open the box with the knife.”</li>
         <li>“Try 4273 on the door.”</li>
       </ul>
       <p>
-        One door, one four-figure combination. Three trails of two clues lead to it, and you only need to follow one.
-        The first clue of each is in plain sight and tells you where the second is.
+        There is one way out, and it changes every day: a number, a word, or a key someone has hidden. More than one
+        chain of clues leads there, and you only need to follow one.
       </p>
-      <p>Clues from the same trail carry the same mark. Nothing can be broken or lost, so try anything.</p>
-      <p>Stuck? Ask for a hint. Each time you ask again it says a little more.</p>
+      <p>Nothing can be broken or lost, so try anything.</p>
+      <p>Stuck? Ask for a hint. It will point out a trail, and says more each time you ask again.</p>
     </div>
   );
 }

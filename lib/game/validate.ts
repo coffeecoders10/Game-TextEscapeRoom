@@ -33,8 +33,9 @@ function* explore(room: Room, state: () => GameState): Generator<Action> {
     if (r.parts.every((p) => state().held.includes(p))) yield { type: "combine", a: r.parts[0], b: r.parts[1] };
   }
   for (const item of [...state().held]) {
-    for (const canvas of visibleEntities(room, state())) {
-      if (canvas.ink?.tool === item) yield { type: "use", item, target: canvas.id };
+    for (const target of visibleEntities(room, state())) {
+      const opens = target.lock && !state().solved.includes(target.lock) && room.locks[target.lock].key === item;
+      if (target.ink?.tool === item || opens) yield { type: "use", item, target: target.id };
     }
   }
 }
@@ -44,7 +45,7 @@ const known = (room: Room, state: GameState, route: Route) =>
     (id) => isVisible(room, state, id) || room.recipes.some((r) => r.parts.includes(id) && state.found.includes(r.result)),
   ) &&
   // The ink route also needs its writing revealed; others only count the same scenery.
-  (route.method !== "ink" || route.clues.every((id) => !room.entities[id].ink || state.revealed.includes(id)));
+  (route.method !== "ink" || (route.scenery ?? []).every((id) => state.revealed.includes(id)));
 
 export function solve(
   { room, derive }: Composition,
@@ -98,11 +99,7 @@ export function inspect({ room }: Composition): string[] {
     if (e.place.at === "hidden" && !room.entities[e.place.host]) problems.push(`${e.id} is hidden nowhere`);
     if (e.place.at === "locked" && !room.locks[e.place.lock]) problems.push(`${e.id} is behind a missing lock`);
   }
-  const order = room.puzzles.map((p) => p.id);
   for (const puzzle of room.puzzles) {
-    for (const need of puzzle.routes.flatMap((r) => r.needs)) {
-      if (order.indexOf(need) >= order.indexOf(puzzle.id)) problems.push(`${puzzle.id} depends forward on ${need}`);
-    }
     const clues = puzzle.routes.flatMap((r) => r.clues);
     if (new Set(clues).size !== clues.length) problems.push(`${puzzle.id}: two of its routes share a clue`);
     if (puzzle.routes.length !== 3) problems.push(`${puzzle.id} has ${puzzle.routes.length} trails`);

@@ -35,16 +35,19 @@ player's words
 
 - **No database, no accounts.** The server sends the game state back encrypted (AES-256-GCM), so the browser can store it but not read or edit it. Statistics and streaks live in `localStorage`, so they are per browser.
 - **Nobody gets stuck.** Progress only accumulates. Nothing can be destroyed, dropped out of reach or spent on the wrong thing.
-- **One door, one combination.** Four figures, all different.
-- **Three trails of two clues.** Any one is enough. The first clue of each is in plain sight and points to the second.
-- **One harder trail, two quicker ones**, drawn from six kinds in `lib/game/puzzles/trails.ts`.
+- **One way out, changing daily:** a four-figure code, a word, or a key hidden in one of many numbered drawers. Consecutive days take consecutive kinds.
+- **Three trails, never labelled.** Any one is enough. Two are scattered (the first half points to the second) and one is locked in a box that needs a tool. Only hints point a trail out.
 - **Every trail is proven.** The validator solves each room following each trail in turn.
+
+## Testing other days
+
+With `npm run dev`, a "Testing" bar offers today's room and the next two. Switching restarts that room, and other days don't count towards statistics. It is off in production unless `PREVIEW_DAYS=true`.
 
 ## Extending it
 
-**A theme:** add an entry to `lib/game/content/themes.ts`: furniture (each with a `pointer` phrase and where things can hide), countable details, emblems and the two-part revealing light. Add a matching `[data-theme="…"]` colour line in `app/globals.css`. Themes rotate by day.
+**A theme:** add an entry to `lib/game/content/themes.ts`: furniture (each with a `pointer` phrase and where things can hide), countable details, the two-part revealing light, the locked box and its tool, the door key and the numbered drawers. Add a matching `[data-theme="…"]` colour line in `app/globals.css`. Themes rotate by day.
 
-**A kind of trail:** write a `TrailMaker` in `lib/game/puzzles/trails.ts` and list it in `HARDER` or `QUICKER`. It returns two clues that give the combination, three hints, and `derive()`, which must work the combination out again from the clue text alone.
+**A kind of trail:** add a `Method` to `lib/game/puzzles/trails.ts`. It returns two halves, three hints, and `derive()`, which must work the answer out again from the writing alone. Words and riddles live in `lib/game/content/words.ts`.
 
 **Phrasing:** add verbs to `lib/game/nlu/lexicon.ts`, and add the sentence to `tests/interpret.test.ts`.
 

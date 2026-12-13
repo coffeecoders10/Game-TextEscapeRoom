@@ -4,7 +4,8 @@ import type { Line } from "../game/types.ts";
 export type { Line };
 
 export type GameRequest =
-  | { type: "begin" }
+  /** `day` picks a room number, and only counts while previewing is switched on. */
+  | { type: "begin"; day?: number }
   | { type: "say"; token: string; input: string }
   | { type: "hint"; token: string };
 
@@ -17,11 +18,8 @@ export interface GameView {
   title: string;
   /** `filed` items have been read, so their writing is in the notebook. */
   carrying: { id: string; name: string; description: string; filed: boolean }[];
-  /** `group` names the lock a clue is stamped for. */
-  notebook: { id: string; title: string; text: string; group: string }[];
-  door: { name: string; open: boolean };
-  /** The three trails, and how many of each one's two clues have been picked up or read. */
-  trails: { mark: string; found: number }[];
+  notebook: { id: string; title: string; text: string }[];
+  door: { name: string; wants: string; open: boolean };
   hintsUsed: number;
   moves: number;
   startedAt: number;

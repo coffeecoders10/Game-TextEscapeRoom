@@ -57,11 +57,8 @@ export function shareText(result: {
   ms: number;
   hints: number;
   moves: number;
-  trails: { found: number }[];
 }): string {
-  const { number, title, ms, hints, moves, trails } = result;
+  const { number, title, ms, hints, moves } = result;
   const tally = hints === 0 ? "no hints" : `${hints} ${hints === 1 ? "hint" : "hints"}`;
-  // Two squares a trail: green for each clue the player needed to pick up.
-  const squares = trails.map((t) => "🟩".repeat(t.found) + "⬜".repeat(2 - t.found)).join(" ");
-  return [`EscapeToday No. ${number}, ${title}`, `Escaped in ${duration(ms)}`, `${tally}, ${moves} moves`, squares].join("\n");
+  return [`EscapeToday No. ${number}, ${title}`, `Escaped in ${duration(ms)}`, `${tally}, ${moves} moves`].join("\n");
 }
