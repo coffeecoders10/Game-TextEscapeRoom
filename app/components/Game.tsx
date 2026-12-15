@@ -19,7 +19,8 @@ const PROBLEMS: Record<string, string> = {
 };
 
 async function call(request: GameRequest): Promise<GameResponse> {
-  const response = await fetch("/api/game", {
+  // fetch skips basePath, so the prefix has to be added by hand.
+  const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/game`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(request),
