@@ -1,4 +1,4 @@
-name: Deploy Web-QuotesHub App
+name: Deploy Game-TextEscapeRoom App
 
 on:
   push:
@@ -15,7 +15,7 @@ jobs:
 
       - name: Deploy on server
         run: |
-          cd /srv/apps/Web-QuotesHub
+          cd /srv/apps/Game-TextEscapeRoom
           git fetch origin main
           git reset --hard origin/main
 
@@ -29,4 +29,4 @@ jobs:
           npm ci
           npm run build
 
-          pm2 restart Web-QuotesHub
+          pm2 restart Game-TextEscapeRoom
